@@ -1,6 +1,6 @@
 # 用户管理服务 API 接口文档
 
-服务基础地址：`http://<服务器IP>:7981`
+服务基础地址：`http://7.249.157.152:7981`
 
 ## 接口文档（供执行机自动发现）
 
@@ -13,7 +13,7 @@
 
 **执行机调用流程：**
 
-1. 请求 `GET http://<服务器IP>:7981/api/docs` 获取 OpenAPI 文档
+1. 请求 `GET http://7.249.157.152:7981/api/docs` 获取 OpenAPI 文档
 2. 从文档的 `servers[0].url` 读取服务基础地址
 3. 从 `paths` 中解析各接口的 URL、HTTP 方法、请求参数
 4. 按文档定义发起 HTTP 请求获取数据
@@ -23,7 +23,7 @@
 ```python
 import requests
 
-base = "http://192.168.1.100:7981"
+base = "http://7.249.157.152:7981"
 spec = requests.get(f"{base}/api/docs").json()
 server = spec["servers"][0]["url"]
 list_op = spec["paths"]["/api/users"]["get"]

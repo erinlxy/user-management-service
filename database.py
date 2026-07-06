@@ -7,14 +7,31 @@ from pathlib import Path
 DB_PATH = Path(__file__).parent / "data" / "users.db"
 SCHEMA_PATH = Path(__file__).parent / "schema.sql"
 
+DEFAULT_USERS = (
+    ("user001", "张三", 28, "华为技术有限公司"),
+    ("user002", "李四", 32, "浙江大学"),
+)
+
 
 def init_db():
-    """初始化数据库，执行建表脚本"""
+    """初始化数据库，执行建表脚本，并在空库时写入默认用户"""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with get_connection() as conn:
         schema = SCHEMA_PATH.read_text(encoding="utf-8")
         conn.executescript(schema)
+        _seed_default_users(conn)
         conn.commit()
+
+
+def _seed_default_users(conn):
+    """仅在用户表为空时插入默认数据"""
+    count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    if count > 0:
+        return
+    conn.executemany(
+        "INSERT INTO users (id, name, age, work_unit) VALUES (?, ?, ?, ?)",
+        DEFAULT_USERS,
+    )
 
 
 @contextmanager

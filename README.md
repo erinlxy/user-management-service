@@ -49,6 +49,21 @@ python app.py
 
 详细部署说明请参阅 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)，API 文档请参阅 [docs/API.md](docs/API.md)。
 
+## OpenClaw Skill
+
+本项目提供 OpenClaw skill，供 OpenClaw 执行机自动读取远程接口文档并查询用户信息：
+
+```bash
+# 安装到 OpenClaw workspace
+openclaw skills install ./skills/user-management-api
+
+# 或直接运行脚本（默认连接 http://7.249.157.152:7981）
+python skills/user-management-api/scripts/fetch_users.py
+python check_api_docs.py
+```
+
+详见 [skills/user-management-api/SKILL.md](skills/user-management-api/SKILL.md)。
+
 ## 技术选型
 
 | 组件 | 选择 | 说明 |
