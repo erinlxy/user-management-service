@@ -65,7 +65,34 @@ sqlite3 data/users.db ".schema users"
 
 ## 四、服务启动
 
-### 方式一：直接启动（开发/测试）
+### 方式一：一键启动（推荐）
+
+```bash
+chmod +x start.sh
+./start.sh
+```
+
+脚本会自动完成：检查 Python 版本、创建虚拟环境、安装依赖、启动服务。
+
+**后台运行：**
+
+```bash
+./start.sh -d
+```
+
+**停止后台服务：**
+
+```bash
+./start.sh --stop
+```
+
+**查看后台日志：**
+
+```bash
+tail -f server.log
+```
+
+### 方式二：直接启动（开发/测试）
 
 ```bash
 python app.py
@@ -79,14 +106,14 @@ python app.py
  * Running on http://<服务器IP>:7981
 ```
 
-### 方式二：使用 gunicorn 启动（生产环境推荐）
+### 方式三：使用 gunicorn 启动（生产环境推荐）
 
 ```bash
 pip install gunicorn
 gunicorn -w 2 -b 0.0.0.0:7981 app:app
 ```
 
-### 方式三：后台运行
+### 方式四：后台运行
 
 ```bash
 nohup python app.py > server.log 2>&1 &

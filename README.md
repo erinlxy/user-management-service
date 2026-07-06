@@ -10,6 +10,7 @@ user-management-service/
 ├── database.py             # 数据库操作模块（增删改查）
 ├── schema.sql              # 数据库建表 SQL 脚本
 ├── requirements.txt        # Python 依赖包列表
+├── start.sh                # Linux 一键启动脚本
 ├── data/                   # 数据库文件目录（首次启动自动创建）
 │   └── users.db            # SQLite 数据库文件
 ├── static/                 # 静态资源
@@ -22,6 +23,19 @@ user-management-service/
 ```
 
 ## 快速开始
+
+### Linux 一键启动
+
+```bash
+cd user-management-service
+chmod +x start.sh
+./start.sh
+```
+
+后台运行：`./start.sh -d`  
+停止服务：`./start.sh --stop`
+
+### 手动启动
 
 ```bash
 cd user-management-service
