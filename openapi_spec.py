@@ -15,7 +15,7 @@ def build_openapi_spec(server_url):
         },
         "servers": [{"url": server_url, "description": "当前服务实例"}],
         "paths": {
-            "/api/users": {
+            "/api/all_users": {
                 "get": {
                     "operationId": "listUsers",
                     "summary": "查询所有用户",
