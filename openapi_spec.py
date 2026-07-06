@@ -1,6 +1,64 @@
 """OpenAPI 3.0 接口文档定义，供执行机自动发现与调用 API"""
 
 
+def _user_create_post(operation_id, summary, description):
+    """创建/添加用户的 POST 操作定义"""
+    return {
+        "operationId": operation_id,
+        "summary": summary,
+        "description": description,
+        "tags": ["用户"],
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {"$ref": "#/components/schemas/UserCreateRequest"},
+                    "example": {
+                        "id": "user001",
+                        "name": "张三",
+                        "age": 28,
+                        "work_unit": "华为技术有限公司",
+                    },
+                }
+            },
+        },
+        "responses": {
+            "201": {
+                "description": "创建成功",
+                "content": {
+                    "application/json": {
+                        "schema": {"$ref": "#/components/schemas/UserMutationResponse"}
+                    }
+                },
+            },
+            "400": {
+                "description": "参数校验失败",
+                "content": {
+                    "application/json": {
+                        "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+                    }
+                },
+            },
+            "409": {
+                "description": "用户 ID 已存在",
+                "content": {
+                    "application/json": {
+                        "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+                    }
+                },
+            },
+            "500": {
+                "description": "服务器内部错误",
+                "content": {
+                    "application/json": {
+                        "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+                    }
+                },
+            },
+        },
+    }
+
+
 def build_openapi_spec(server_url):
     """根据服务地址生成 OpenAPI 规范文档"""
     return {
@@ -15,7 +73,7 @@ def build_openapi_spec(server_url):
         },
         "servers": [{"url": server_url, "description": "当前服务实例"}],
         "paths": {
-            "/api/all_users": {
+            "/api/users": {
                 "get": {
                     "operationId": "listUsers",
                     "summary": "查询所有用户",
@@ -40,62 +98,16 @@ def build_openapi_spec(server_url):
                         },
                     },
                 },
-                "post": {
-                    "operationId": "createUser",
-                    "summary": "创建用户",
-                    "description": "新增一条用户记录",
-                    "tags": ["用户"],
-                    "requestBody": {
-                        "required": True,
-                        "content": {
-                            "application/json": {
-                                "schema": {"$ref": "#/components/schemas/UserCreateRequest"},
-                                "example": {
-                                    "id": "user001",
-                                    "name": "张三",
-                                    "age": 28,
-                                    "work_unit": "华为技术有限公司",
-                                },
-                            }
-                        },
-                    },
-                    "responses": {
-                        "201": {
-                            "description": "创建成功",
-                            "content": {
-                                "application/json": {
-                                    "schema": {"$ref": "#/components/schemas/UserMutationResponse"}
-                                }
-                            },
-                        },
-                        "400": {
-                            "description": "参数校验失败",
-                            "content": {
-                                "application/json": {
-                                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
-                                }
-                            },
-                        },
-                        "409": {
-                            "description": "用户 ID 已存在",
-                            "content": {
-                                "application/json": {
-                                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
-                                }
-                            },
-                        },
-                        "500": {
-                            "description": "服务器内部错误",
-                            "content": {
-                                "application/json": {
-                                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
-                                }
-                            },
-                        },
-                    },
-                },
+                "post": _user_create_post("createUser", "创建用户", "新增一条用户记录"),
             },
-            "/api/all_users/{user_id}": {
+            "/api/users/add": {
+                "post": _user_create_post(
+                    "addUser",
+                    "添加用户",
+                    "添加一条用户记录，与 POST /api/users 等价",
+                ),
+            },
+            "/api/users/{user_id}": {
                 "get": {
                     "operationId": "getUser",
                     "summary": "按 ID 查询单个用户",

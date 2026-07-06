@@ -1,42 +1,59 @@
 ---
 name: user-management-api
 description: 通过远程用户管理系统的 OpenAPI 接口文档发现并调用查询用户接口。Use when fetching user info from a remote user-management-service, reading /api/docs, listUsers, or getUser.
-metadata: {"openclaw":{"requires":{"anyBins":["python3","python"]},"primaryEnv":"USER_MGMT_HOST","emoji":"👤"}}
+metadata: {"openclaw":{"requires":{"anyBins":["curl"]},"primaryEnv":"USER_MGMT_HOST","emoji":"👤"}}
 ---
 
 # 用户管理 API 查询
 
-从远程用户管理系统获取用户信息。**Skill 内只固定文档接口 `/api/docs`，其余业务接口路径一律从文档解析。**
+从远程用户管理系统获取用户信息。**不要运行 skill 目录下的任何脚本**（本 skill 不提供脚本）。使用 `exec` + `curl` 按下列步骤操作。
 
-## 前置条件
+Skill 内**只固定文档接口** `/api/docs`，业务接口 path 一律从文档解析。
 
-- 远程服务已启动（默认端口 `7981`）
-- 网络可达：`http://<远程IP>:7981/api/docs`
-- 本机有 `python3` 或 `python`
+## 服务地址
 
-## 快速执行
+- 默认：`http://124.71.69.102:7981`
+- 优先使用用户指定的 IP/域名，或环境变量 `USER_MGMT_HOST`、`USER_MGMT_PORT`（默认 7981）
+
+记为 `{BASE}`，例如 `http://124.71.69.102:7981`。
+
+## 步骤 1：获取接口文档
 
 ```bash
-python3 {baseDir}/scripts/fetch_users.py
-python3 {baseDir}/scripts/fetch_users.py --host <远程IP>
-python3 {baseDir}/scripts/fetch_users.py --user-id user001
-python3 {baseDir}/scripts/fetch_users.py --docs-only
+curl -s "{BASE}/api/docs"
 ```
 
-## 工作流程
+解析返回的 JSON（OpenAPI 3.0）。
 
-1. **确定远程地址**（默认 `http://124.71.69.102:7981`，可通过 `--host` / `USER_MGMT_HOST` 覆盖）
+## 步骤 2：从文档解析调用信息
 
-2. **获取接口文档**（Skill 内唯一固定接口）
-   - `GET http://<host>:7981/api/docs`
+1. `servers[0].url` → 记为 `{SERVER}`
+2. 在 `paths` 中找到 `operationId == "listUsers"` 的 **GET** 项 → 得到 `{LIST_PATH}`（如文档中的 path 键）
+3. 若需按 ID 查询，找 `operationId == "getUser"` 的 **GET** 项 → 得到 `{GET_PATH}`（含 `{user_id}` 占位）
 
-3. **从文档解析业务接口**
-   - 读取 `servers[0].url` 作为服务基础地址
-   - 在 `paths` 中查找 `operationId` 为 `listUsers`、`getUser` 的 GET 接口
-   - **不要猜测或硬编码业务 path**，以文档返回为准
+**不得猜测 path**，必须以文档为准。
 
-4. **按文档调用并返回结果**
-   - 脚本输出 JSON，`response` 为业务数据
+## 步骤 3：调用查询接口
+
+查询全部用户：
+
+```bash
+curl -s "{SERVER}{LIST_PATH}"
+```
+
+按 ID 查询（将 `{user_id}` 替换为实际 ID）：
+
+```bash
+curl -s "{SERVER}{GET_PATH}"
+```
+
+示例：若文档中 `LIST_PATH` 为 `/api/all_users`，则请求 `{SERVER}/api/all_users`。
+
+## 步骤 4：解读并回复用户
+
+- 成功时 JSON 含 `success: true`，用户列表在 `data`，总数在 `total`
+- 失败时说明 HTTP 状态码与 `message` 字段
+- 用自然语言汇总，不要只贴原始 JSON
 
 ## 配置示例（openclaw.json）
 
@@ -58,10 +75,11 @@ python3 {baseDir}/scripts/fetch_users.py --docs-only
 
 ## 规则
 
-- Skill 内**不得写死**除 `/api/docs` 以外的任何业务接口路径
-- 只调用文档中的**读取**类接口（`listUsers` / `getUser`）
-- 将脚本输出的 JSON 解析后，用自然语言向用户汇报结果
+- **禁止**修改或创建 skill 目录下的脚本文件
+- Skill 内**不得写死**除 `/api/docs` 以外的业务 path
+- 只调用文档中的**读取**接口（`listUsers` / `getUser`），勿擅自增删改用户
+- 文档 path 与真实服务不一致时，按文档请求可能 404，如实告知用户
 
 ## 详细参考
 
-- 文档解析说明见 [reference.md](reference.md)
+见 [reference.md](reference.md)

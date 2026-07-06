@@ -189,7 +189,27 @@ print(users)
 
 ---
 
-## 4. 更新用户
+## 4. 添加用户
+
+通过专用接口添加用户，功能与「创建用户」相同。
+
+- **URL**: `/api/users/add`
+- **方法**: `POST`
+- **Content-Type**: `application/json`
+
+请求参数、响应格式与 [创建用户](#3-创建用户) 完全一致。
+
+### curl 示例
+
+```bash
+curl -s -X POST http://124.71.69.102:7981/api/users/add \
+  -H "Content-Type: application/json" \
+  -d '{"id":"user003","name":"王五","age":25,"work_unit":"某某公司"}'
+```
+
+---
+
+## 5. 更新用户
 
 根据 ID 更新用户信息。
 
@@ -262,7 +282,7 @@ print(users)
 
 ---
 
-## 5. 删除用户
+## 6. 删除用户
 
 根据 ID 删除用户记录。
 
@@ -295,7 +315,7 @@ print(users)
 
 ---
 
-## 6. 获取接口文档（OpenAPI）
+## 7. 获取接口文档（OpenAPI）
 
 - **URL**: `/api/docs`
 - **方法**: `GET`
@@ -307,7 +327,7 @@ print(users)
 
 ---
 
-## 7. 接口文档页面
+## 8. 接口文档页面
 
 - **URL**: `/docs`
 - **方法**: `GET`
@@ -315,7 +335,7 @@ print(users)
 
 ---
 
-## 8. 用户管理页面
+## 9. 用户管理页面
 
 - **URL**: `/`
 - **方法**: `GET`

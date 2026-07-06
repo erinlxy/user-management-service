@@ -57,8 +57,7 @@ python app.py
 # 安装到 OpenClaw workspace
 openclaw skills install ./skills/user-management-api
 
-# 或直接运行脚本（默认连接 http://7.249.157.152:7981）
-python skills/user-management-api/scripts/fetch_users.py
+# 验证接口文档（项目自带工具，非 skill 脚本）
 python check_api_docs.py
 ```
 

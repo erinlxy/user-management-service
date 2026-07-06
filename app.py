@@ -125,6 +125,17 @@ def get_user(user_id):
 @app.route("/api/users", methods=["POST"])
 def create_user():
     """创建用户"""
+    return _handle_create_user()
+
+
+@app.route("/api/users/add", methods=["POST"])
+def add_user():
+    """添加用户（与 POST /api/users 等价，便于外部系统调用）"""
+    return _handle_create_user()
+
+
+def _handle_create_user():
+    """创建/添加用户的公共逻辑"""
     try:
         data = request.get_json(silent=True) or request.form.to_dict()
         is_valid, error_msg, cleaned = validate_user_data(data)
