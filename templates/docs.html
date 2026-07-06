@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API 接口文档 - 用户管理服务</title>
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+    <style>
+        body { margin: 0; background: #fafafa; }
+        .top-bar {
+            background: #2c3e50;
+            color: #fff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .top-bar a { color: #ecf0f1; text-decoration: none; }
+        .top-bar a:hover { text-decoration: underline; }
+        .machine-tip {
+            background: #eef6ff;
+            border-bottom: 1px solid #c8dff9;
+            padding: 10px 24px;
+            font-size: 14px;
+            color: #2c5282;
+        }
+        .machine-tip code {
+            background: #dbeafe;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <strong>用户管理服务 - API 接口文档</strong>
+        <a href="/">返回管理页面</a>
+    </div>
+    <div class="machine-tip">
+        执行机可通过 <code>GET /api/docs</code> 获取 OpenAPI JSON 文档，解析后自动调用对应接口。
+        文档地址：<code id="docs-url"></code>
+    </div>
+    <div id="swagger-ui"></div>
+
+    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script>
+        document.getElementById("docs-url").textContent = window.location.origin + "/api/docs";
+        SwaggerUIBundle({
+            url: "/api/docs",
+            dom_id: "#swagger-ui",
+            deepLinking: true,
+            presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset],
+            layout: "BaseLayout",
+        });
+    </script>
+</body>
+</html>

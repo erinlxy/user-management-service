@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>用户管理系统</h1>
+
+        <!-- 用户信息录入表单 -->
+        <div class="card">
+            <h2 id="form-title">录入用户信息</h2>
+            <div id="message" class="message"></div>
+            <form id="user-form">
+                <input type="hidden" id="edit-mode" value="false">
+                <div class="form-group">
+                    <label for="user-id">ID（唯一标识）</label>
+                    <input type="text" id="user-id" name="id" placeholder="例如：user001" required
+                           pattern="[a-zA-Z0-9_-]+" title="只能包含字母、数字、下划线和连字符">
+                </div>
+                <div class="form-group">
+                    <label for="user-name">姓名</label>
+                    <input type="text" id="user-name" name="name" placeholder="请输入姓名" required maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="user-age">年龄</label>
+                    <input type="number" id="user-age" name="age" placeholder="1-150" required min="1" max="150">
+                </div>
+                <div class="form-group">
+                    <label for="user-work-unit">工作单位</label>
+                    <input type="text" id="user-work-unit" name="work_unit" placeholder="请输入工作单位" required maxlength="200">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="submit-btn">提交</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-btn" style="display:none;" onclick="cancelEdit()">取消编辑</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 用户列表 -->
+        <div class="card">
+            <h2>用户列表</h2>
+            <div id="user-table-container">
+                <p class="empty-tip">加载中...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('user-form');
+        const messageEl = document.getElementById('message');
+        const formTitle = document.getElementById('form-title');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const idInput = document.getElementById('user-id');
+        const editModeInput = document.getElementById('edit-mode');
+
+        function showMessage(text, type) {
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + type;
+            setTimeout(() => { messageEl.className = 'message'; }, 4000);
+        }
+
+        function getFormData() {
+            return {
+                id: idInput.value.trim(),
+                name: document.getElementById('user-name').value.trim(),
+                age: parseInt(document.getElementById('user-age').value, 10),
+                work_unit: document.getElementById('user-work-unit').value.trim()
+            };
+        }
+
+        function resetForm() {
+            form.reset();
+            editModeInput.value = 'false';
+            idInput.readOnly = false;
+            formTitle.textContent = '录入用户信息';
+            submitBtn.textContent = '提交';
+            cancelBtn.style.display = 'none';
+        }
+
+        function cancelEdit() {
+            resetForm();
+        }
+
+        function startEdit(user) {
+            editModeInput.value = 'true';
+            idInput.value = user.id;
+            idInput.readOnly = true;
+            document.getElementById('user-name').value = user.name;
+            document.getElementById('user-age').value = user.age;
+            document.getElementById('user-work-unit').value = user.work_unit;
+            formTitle.textContent = '编辑用户信息';
+            submitBtn.textContent = '保存修改';
+            cancelBtn.style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function loadUsers() {
+            const container = document.getElementById('user-table-container');
+            try {
+                const res = await fetch('/api/users');
+                const result = await res.json();
+                if (!result.success) {
+                    container.innerHTML = '<p class="empty-tip">加载失败：' + result.message + '</p>';
+                    return;
+                }
+                if (result.data.length === 0) {
+                    container.innerHTML = '<p class="empty-tip">暂无用户数据，请在上方表单中录入。</p>';
+                    return;
+                }
+                let html = '<table><thead><tr>'
+                    + '<th>ID</th><th>姓名</th><th>年龄</th><th>工作单位</th><th>创建时间</th><th>操作</th>'
+                    + '</tr></thead><tbody>';
+                result.data.forEach(user => {
+                    html += '<tr>'
+                        + '<td>' + escapeHtml(user.id) + '</td>'
+                        + '<td>' + escapeHtml(user.name) + '</td>'
+                        + '<td>' + user.age + '</td>'
+                        + '<td>' + escapeHtml(user.work_unit) + '</td>'
+                        + '<td>' + escapeHtml(user.created_at) + '</td>'
+                        + '<td class="actions-cell">'
+                        + '<button class="btn btn-edit" onclick=\'startEdit(' + JSON.stringify(user) + ')\'>编辑</button>'
+                        + '<button class="btn btn-danger" onclick="deleteUser(' + JSON.stringify(user.id) + ')">删除</button>'
+                        + '</td></tr>';
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (err) {
+                container.innerHTML = '<p class="empty-tip">网络错误，无法加载用户列表。</p>';
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = getFormData();
+            const isEdit = editModeInput.value === 'true';
+
+            try {
+                let res;
+                if (isEdit) {
+                    res = await fetch('/api/users/' + encodeURIComponent(data.id), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    res = await fetch('/api/users', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                }
+                const result = await res.json();
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    resetForm();
+                    loadUsers();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (err) {
+                showMessage('网络错误，请稍后重试。', 'error');
+            }
+        });
+
+        async function deleteUser(userId) {
+            if (!confirm('确定要删除用户 "' + userId + '" 吗？')) return;
+            try {
+                const res = await fetch('/api/users/' + encodeURIComponent(userId), { method: 'DELETE' });
+                const result = await res.json();
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    loadUsers();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (err) {
+                showMessage('网络错误，请稍后重试。', 'error');
+            }
+        }
+
+        loadUsers();
+    </script>
+</body>
+</html>
