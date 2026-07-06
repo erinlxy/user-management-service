@@ -98,13 +98,15 @@ def build_openapi_spec(server_url):
                         },
                     },
                 },
+            },
+            "/api/users/create": {
                 "post": _user_create_post("createUser", "创建用户", "新增一条用户记录"),
             },
-            "/api/users/add": {
+            "/api/users/insert": {
                 "post": _user_create_post(
                     "addUser",
                     "添加用户",
-                    "添加一条用户记录，与 POST /api/users 等价",
+                    "添加一条用户记录",
                 ),
             },
             "/api/users/{user_id}": {
