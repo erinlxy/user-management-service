@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""通过 OpenAPI 文档发现并调用用户管理服务的查询接口。"""
+"""通过 OpenAPI 接口文档发现并调用用户管理服务的查询接口。"""
 
 import argparse
 import json
@@ -8,6 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+# Skill 内唯一硬编码的接口：获取 OpenAPI 文档
 DOCS_PATH = "/api/docs"
 USER_READ_OPS = ("listUsers", "getUser")
 DEFAULT_HOST = "124.71.69.102"
@@ -44,20 +45,23 @@ def resolve_server_url(spec, fallback_base):
 
 
 def find_user_read_operations(spec):
-    """从 OpenAPI 文档中查找读取用户信息的接口。"""
+    """从 OpenAPI 文档中解析查询用户接口（path 均来自文档，不在 skill 中写死）。"""
     found = {}
     for path, methods in (spec.get("paths") or {}).items():
         for method, detail in methods.items():
-            if method not in ("get",):
+            if method != "get":
                 continue
             op_id = detail.get("operationId", "")
             if op_id in USER_READ_OPS:
-                found[op_id] = {"path": path, "method": method.upper(), "summary": detail.get("summary", "")}
+                found[op_id] = {
+                    "path": path,
+                    "method": method.upper(),
+                    "summary": detail.get("summary", ""),
+                }
     return found
 
 
 def build_request_url(server_url, op_info, user_id=None):
-    """严格按 OpenAPI 文档中的 path 构建请求 URL。"""
     path = op_info["path"]
     if user_id is not None:
         path = path.replace("{user_id}", urllib.parse.quote(user_id, safe=""))
@@ -71,7 +75,7 @@ def call_by_operation(server_url, op_info, timeout=15, user_id=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="读取远程用户管理系统接口文档并获取用户信息")
+    parser = argparse.ArgumentParser(description="读取远程 OpenAPI 文档并据此调用查询用户接口")
     parser.add_argument("--host", default=DEFAULT_HOST, help=f"远程服务器 IP 或域名，默认 {DEFAULT_HOST}")
     parser.add_argument("--port", "-p", type=int, default=DEFAULT_PORT, help=f"端口，默认 {DEFAULT_PORT}")
     parser.add_argument("--base-url", help=f"完整服务地址，默认 {DEFAULT_BASE_URL}")

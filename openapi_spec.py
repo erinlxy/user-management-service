@@ -95,7 +95,7 @@ def build_openapi_spec(server_url):
                     },
                 },
             },
-            "/api/users/{user_id}": {
+            "/api/all_users/{user_id}": {
                 "get": {
                     "operationId": "getUser",
                     "summary": "按 ID 查询单个用户",
